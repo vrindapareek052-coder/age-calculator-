@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angel Public School - Admission Age Calculator</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  text-align:center;
+  padding:20px;
+  transition:0.4s ease;
+}
+
+body.blur{
+  filter: blur(5px);
+}
+
+h1{
+  margin-bottom:5px;
+}
+
+.container{
+  background:rgba(0,0,0,0.6);
+  padding:20px;
+  border-radius:15px;
+  max-width:400px;
+  margin:auto;
+}
+
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+
+button{
+  background:#ffd54f;
+  font-weight:bold;
+}
+
+/* Popup */
+.popup{
+  position:fixed;
+  bottom:-400px;
+  left:50%;
+  transform:translateX(-50%);
+  width:90%;
+  max-width:400px;
+  padding:30px;
+  border-radius:20px;
+  font-weight:bold;
+  opacity:0;
+  transition:all 0.6s ease;
+  box-shadow:0 15px 35px rgba(0,0,0,0.6);
+  z-index:9999;
+  text-align:center;
+}
+
+.popup.show{
+  bottom:40px;
+  opacity:1;
+}
+
+.success{
+  background-color:#2e7d32;
+}
+
+.error{
+  background-color:#c62828;
+}
+
+.bigText{
+  font-size:30px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.ageText{
+  font-size:17px;
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  width:10px;
+  height:10px;
+  background:red;
+  top:0;
+  animation: fall 3s linear forwards;
+  z-index:9998;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(100vh) rotate(720deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="mainContent">
+
+<h1>Angel Public School</h1>
+<p>Admission Age Calculator (Cutoff: 31 July)</p>
+
+<div class="container">
+
+<label>Select Date of Birth</label>
+<input type="date" id="dob">
+
+<label>Select Class for Admission</label>
+<select id="classSelect">
+  <option value="Nursery">Nursery</option>
+  <option value="LKG">LKG</option>
+  <option value="UKG">UKG</option>
+</select>
+
+<label>Select Academic Year</label>
+<select id="year">
+  <option value="2026">2026-27</option>
+  <option value="2027">2027-28</option>
+</select>
+
+<button onclick="checkEligibility()">Check Eligibility</button>
+
+</div>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<script>
+function checkEligibility(){
+
+  let dobInput = document.getElementById("dob").value;
+  if(!dobInput){
+    alert("Please select Date of Birth");
+    return;
+  }
+
+  let dob = new Date(dobInput);
+  let year = document.getElementById("year").value;
+  let selectedClass = document.getElementById("classSelect").value;
+
+  let cutoff = new Date(year + "-07-31");
+
+  let years = cutoff.getFullYear() - dob.getFullYear();
+  let months = cutoff.getMonth() - dob.getMonth();
+  let days = cutoff.getDate() - dob.getDate();
+
+  if(days < 0){
+    months--;
+    let prevMonth = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+
+  if(months < 0){
+    years--;
+    months += 12;
+  }
+
+  let eligible = false;
+
+  if(selectedClass === "Nursery" && years >= 3 && years < 4){
+    eligible = true;
+  }
+  else if(selectedClass === "LKG" && years >= 4 && years < 5){
+    eligible = true;
+  }
+  else if(selectedClass === "UKG" && years >= 5 && years < 6){
+    eligible = true;
+  }
+
+  let popup = document.getElementById("popup");
+
+  // Remove blur first (if previously applied)
+  document.body.classList.remove("blur");
+
+  if(eligible){
+
+    popup.className = "popup success show";
+    popup.innerHTML =
+      "<div class='bigText'>🎉 CONGRATULATIONS!</div>" +
+      "<div>You're eligible for admission.</div><br>" +
+      "<div class='ageText'>Age on 31 July " + year + ":<br>" +
+      years + " Years " + months + " Months " + days + " Days</div>";
+
+    // Blur background
+    document.getElementById("mainContent").style.filter = "blur(5px)";
+
+    // Vibration
+    if(navigator.vibrate){
+      navigator.vibrate([200,100,200]);
+    }
+
+    // Confetti
+    for(let i=0;i<80;i++){
+      let conf = document.createElement("div");
+      conf.classList.add("confetti");
+      conf.style.left = Math.random()*100 + "vw";
+      conf.style.backgroundColor =
+        "hsl(" + Math.random()*360 + ",100%,50%)";
+      conf.style.animationDuration = (2 + Math.random()*2) + "s";
+      document.body.appendChild(conf);
+
+      setTimeout(()=>{conf.remove();},3000);
+    }
+
+  } else {
+
+    popup.className = "popup error show";
+    popup.innerHTML =
+      "<div class='bigText'>❌ SORRY!</div>" +
+      "<div>You're not eligible for admission.</div><br>" +
+      "<div class='ageText'>Age on 31 July " + year + ":<br>" +
+      years + " Years " + months + " Months " + days + " Days</div>";
+
+    document.getElementById("mainContent").style.filter = "blur(5px)";
+
+    if(navigator.vibrate){
+      navigator.vibrate(400);
+    }
+  }
+}
+</script>
+
+</body>
+</html>
