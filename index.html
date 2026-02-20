@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP Admission Age Calculator</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+.container{
+  background:rgba(0,0,0,0.6);
+  padding:20px;
+  border-radius:15px;
+  max-width:400px;
+  margin:auto;
+}
+
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+
+button{
+  background:#ffd54f;
+  font-weight:bold;
+}
+
+.result{
+  margin-top:20px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>MP School Admission</h2>
+<p>Cutoff Date: 06 March</p>
+
+<div class="container">
+
+<label>Select Date of Birth</label>
+<input type="date" id="dob">
+
+<label>Select Academic Year</label>
+<select id="year">
+  <option value="2026">2026-27</option>
+  <option value="2027">2027-28</option>
+</select>
+
+<button onclick="calculateAge()">Check Eligibility</button>
+
+<div class="result" id="output"></div>
+
+</div>
+
+<script>
+function calculateAge(){
+
+  let dobInput = document.getElementById("dob").value;
+  if(!dobInput){
+    alert("Please select Date of Birth");
+    return;
+  }
+
+  let dob = new Date(dobInput);
+  let year = document.getElementById("year").value;
+
+  let cutoff = new Date(year + "-03-06");
+
+  let years = cutoff.getFullYear() - dob.getFullYear();
+  let months = cutoff.getMonth() - dob.getMonth();
+  let days = cutoff.getDate() - dob.getDate();
+
+  if(days < 0){
+    months--;
+    let prevMonth = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+
+  if(months < 0){
+    years--;
+    months += 12;
+  }
+
+  let eligibility = "";
+
+  if(years >= 3 && years < 4){
+    eligibility = "Eligible for Nursery";
+  }
+  else if(years >= 4 && years < 5){
+    eligibility = "Eligible for K.G. I";
+  }
+  else if(years >= 5 && years < 6){
+    eligibility = "Eligible for K.G. II";
+  }
+  else if(years >= 6 && years < 7){
+    eligibility = "Eligible for Class 1";
+  }
+  else{
+    eligibility = "Not eligible as per 05-02-2026 circular";
+  }
+
+  document.getElementById("output").innerHTML =
+    "Age on 06 March " + year + ":<br>" +
+    years + " Years " + months + " Months " + days + " Days<br><br>" +
+    "<b>" + eligibility + "</b>";
+}
+</script>
+
+</body>
+</html>
